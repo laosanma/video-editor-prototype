@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频编辑原型机 - 演示版</title>
+    <style>
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        /* 顶部工具栏 */
+        .toolbar {
+            background-color: #2d2d2d;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #3d3d3d;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .toolbar h1 {
+            font-size: 24px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+        }
+
+        .demo-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* 工作区域 */
+        .work-area {
+            display: flex;
+            height: calc(100vh - 70px);
+            gap: 10px;
+            padding: 10px;
+        }
+
+        .panel {
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            background-color: #3d3d3d;
+            padding: 15px 20px;
+            border-bottom: 1px solid #4d4d4d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h3 {
+            font-size: 18px;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* 左侧面板 */
+        .left-panel {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .video-container {
+            padding: 20px;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 48px;
+        }
+
+        .video-placeholder p {
+            font-size: 16px;
+            margin-top: 10px;
+            opacity: 0.8;
+        }
+
+        .scene-info {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #3d3d3d;
+            border-radius: 6px;
+        }
+
+        .scene-info p {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .scene-info strong {
+            color: #007bff;
+        }
+
+        .scene-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        #sceneCounter {
+            font-size: 14px;
+            color: #aaa;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .keyframes-container {
+            padding: 20px;
+            border-top: 1px solid #3d3d3d;
+        }
+
+        .keyframes-container h4 {
+            margin-bottom: 15px;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .keyframes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .keyframe-item {
+            cursor: pointer;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        .keyframe-item:hover {
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+
+        /* 中间面板 */
+        .middle-panel {
+            flex: 1.2;
+            min-width: 400px;
+        }
+
+        .content-container {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h4 {
+            color: #fff;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .time-indicator {
+            font-size: 12px;
+            color: #007bff;
+            font-weight: normal;
+        }
+
+        .content-box {
+            background-color: #3d3d3d;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 120px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .dialogue-section .content-box {
+            border-left: 4px solid #007bff;
+        }
+
+        .script-section .content-box {
+            border-left: 4px solid #28a745;
+        }
+
+        .content-box p {
+            line-height: 1.8;
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        /* 时间轴 */
+        .timeline {
+            background-color: #3d3d3d;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .timeline-track {
+            position: relative;
+            height: 40px;
+            background-color: #2d2d2d;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .timeline-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #007bff, #00c6ff);
+            width: 35%;
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .timeline-cursor {
+            position: absolute;
+            top: 0;
+            left: 35%;
+            width: 4px;
+            height: 100%;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* 右侧面板 */
+        .right-panel {
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .materials-container {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .material-item {
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            aspect-ratio: 16/9;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .material-item:hover {
+            border-color: #28a745;
+            transform: scale(1.05);
+        }
+
+        .material-placeholder {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 24px;
+        }
+
+        .material-name {
+            padding: 8px;
+            font-size: 12px;
+            color: #e0e0e0;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .material-preview {
+            background-color: #3d3d3d;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #888;
+        }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #2d2d2d;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #4d4d4d;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5d5d5d;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1400px) {
+            .work-area {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+            .panel {
+                min-width: 100%;
+            }
+        }
+
+        /* 提示信息 */
+        .info-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 提示横幅 -->
+    <div class="info-banner">
+        📺 这是演示版本 - 展示界面和功能布局，无需后端服务即可查看效果
+    </div>
+
+    <!-- 顶部工具栏 -->
+    <header class="toolbar">
+        <div class="toolbar-left">
+            <h1>视频编辑原型机</h1>
+        </div>
+        <div class="toolbar-right">
+            <span class="demo-badge">DEMO 演示版</span>
+        </div>
+    </header>
+
+    <!-- 主工作区域（三栏布局） -->
+    <div class="work-area">
+        <!-- 左侧：原视频 -->
+        <div class="left-panel panel">
+            <div class="panel-header">
+                <h3>原视频</h3>
+                <div class="scene-selector">
+                    <button class="btn btn-small btn-primary" onclick="changeScene(-1)">◀ 上一镜头</button>
+                    <span id="sceneCounter">镜头 1 / 4</span>
+                    <button class="btn btn-small btn-primary" onclick="changeScene(1)">下一镜头 ▶</button>
+                </div>
+            </div>
+            <div class="video-container">
+                <div class="video-placeholder">
+                    🎬
+                    <p>视频播放区域</p>
+                </div>
+                <div class="scene-info">
+                    <p><strong>当前镜头时间:</strong> <span id="sceneTime">00:05 - 00:12</span></p>
+                    <p><strong>时长:</strong> <span id="sceneDuration">7.0s</span></p>
+                </div>
+            </div>
+            <div class="keyframes-container">
+                <h4>关键帧</h4>
+                <div class="keyframes-grid">
+                    <div class="keyframe-item">🖼️ 关键帧 1</div>
+                    <div class="keyframe-item">🖼️ 关键帧 2</div>
+                    <div class="keyframe-item">🖼️ 关键帧 3</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间：台词和脚本 -->
+        <div class="middle-panel panel">
+            <div class="panel-header">
+                <h3>脚本内容</h3>
+            </div>
+            <div class="content-container">
+                <!-- 台词区域 -->
+                <div class="section dialogue-section">
+                    <h4>台词 <span class="time-indicator" id="dialogueTime">00:08</span></h4>
+                    <div class="content-box">
+                        <p id="dialogueContent">
+                            欢迎来到我们的产品介绍视频。今天我将为大家展示一款革命性的新产品，它将改变你的工作方式。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 脚本区域 -->
+                <div class="section script-section">
+                    <h4>脚本描述</h4>
+                    <div class="content-box">
+                        <p id="scriptContent">
+                            <strong>场景描述：</strong><br>
+                            画面中出现一位职业主持人站在明亮的演播室中，背景是现代化的科技感布景。<br><br>
+                            <strong>画面内容：</strong><br>
+                            - 主持人身着正装，面带微笑<br>
+                            - 背景有产品的3D投影展示<br>
+                            - 灯光明亮，氛围专业<br><br>
+                            <strong>建议旁白：</strong><br>
+                            这是一个开场镜头，需要营造专业、现代、充满活力的氛围。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 时间轴 -->
+                <div class="section timeline-section">
+                    <h4>时间轴</h4>
+                    <div class="timeline">
+                        <div class="timeline-track">
+                            <div class="timeline-progress"></div>
+                            <div class="timeline-cursor"></div>
+                        </div>
+                        <div class="timeline-labels">
+                            <span id="timelineStart">00:05</span>
+                            <span id="timelineEnd">00:12</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：素材上传和管理 -->
+        <div class="right-panel panel">
+            <div class="panel-header">
+                <h3>替换素材</h3>
+                <button class="btn btn-primary btn-small" onclick="alert('演示版：点击后会弹出文件选择对话框')">上传素材</button>
+            </div>
+            <div class="materials-container">
+                <div class="section">
+                    <h4>当前镜头素材</h4>
+                    <div class="materials-grid">
+                        <div class="material-item" onclick="previewMaterial(1)">
+                            <div class="material-placeholder">🎥</div>
+                            <div class="material-name">替换视频_01.mp4</div>
+                        </div>
+                        <div class="material-item" onclick="previewMaterial(2)">
+                            <div class="material-placeholder">🖼️</div>
+                            <div class="material-name">背景图片.jpg</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h4>预览</h4>
+                    <div class="material-preview" id="materialPreview">
+                        <p>点击素材查看预览</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        const scenes = [
+            {
+                id: 1,
+                start: '00:00',
+                end: '00:05',
+                duration: 5.0,
+                dialogue: '大家好，我是你们的主持人。',
+                script: '<strong>场景描述：</strong><br>开场画面，主持人登场。<br><br><strong>画面内容：</strong><br>- 明亮的演播室<br>- 主持人从侧面走入画面<br>- 背景音乐渐起',
+                materials: ['intro_video.mp4']
+            },
+            {
+                id: 2,
+                start: '00:05',
+                end: '00:12',
+                duration: 7.0,
+                dialogue: '欢迎来到我们的产品介绍视频。今天我将为大家展示一款革命性的新产品，它将改变你的工作方式。',
+                script: '<strong>场景描述：</strong><br>画面中出现一位职业主持人站在明亮的演播室中，背景是现代化的科技感布景。<br><br><strong>画面内容：</strong><br>- 主持人身着正装，面带微笑<br>- 背景有产品的3D投影展示<br>- 灯光明亮，氛围专业<br><br><strong>建议旁白：</strong><br>这是一个开场镜头，需要营造专业、现代、充满活力的氛围。',
+                materials: ['替换视频_01.mp4', '背景图片.jpg']
+            },
+            {
+                id: 3,
+                start: '00:12',
+                end: '00:20',
+                duration: 8.0,
+                dialogue: '这款产品具有三大核心功能：智能识别、自动处理、实时反馈。',
+                script: '<strong>场景描述：</strong><br>特写镜头展示产品细节和功能演示。<br><br><strong>画面内容：</strong><br>- 产品特写<br>- 动画展示三大功能<br>- 文字标注关键特性<br><br><strong>建议旁白：</strong><br>重点突出产品的核心卖点。',
+                materials: ['产品演示.mp4', '功能图示.png']
+            },
+            {
+                id: 4,
+                start: '00:20',
+                end: '00:25',
+                duration: 5.0,
+                dialogue: '感谢观看，欢迎了解更多详情。',
+                script: '<strong>场景描述：</strong><br>结尾画面，总结和行动号召。<br><br><strong>画面内容：</strong><br>- 产品logo展示<br>- 联系方式显示<br>- 主持人挥手告别<br><br><strong>建议旁白：</strong><br>温馨、友好的收尾。',
+                materials: []
+            }
+        ];
+
+        let currentSceneIndex = 1; // 从第2个镜头开始（索引1）
+
+        // 切换镜头
+        function changeScene(delta) {
+            currentSceneIndex += delta;
+            if (currentSceneIndex < 0) currentSceneIndex = 0;
+            if (currentSceneIndex >= scenes.length) currentSceneIndex = scenes.length - 1;
+
+            const scene = scenes[currentSceneIndex];
+
+            // 更新场景信息
+            document.getElementById('sceneCounter').textContent = `镜头 ${currentSceneIndex + 1} / ${scenes.length}`;
+            document.getElementById('sceneTime').textContent = `${scene.start} - ${scene.end}`;
+            document.getElementById('sceneDuration').textContent = `${scene.duration.toFixed(1)}s`;
+
+            // 更新台词和脚本
+            document.getElementById('dialogueContent').innerHTML = scene.dialogue;
+            document.getElementById('scriptContent').innerHTML = scene.script;
+
+            // 更新时间轴
+            document.getElementById('timelineStart').textContent = scene.start;
+            document.getElementById('timelineEnd').textContent = scene.end;
+
+            // 更新素材列表
+            updateMaterialsList(scene);
+        }
+
+        // 更新素材列表
+        function updateMaterialsList(scene) {
+            const materialsGrid = document.querySelector('.materials-grid');
+
+            if (scene.materials.length === 0) {
+                materialsGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #888; padding: 40px;">还没有上传素材<br><small>点击上传素材按钮添加</small></div>';
+            } else {
+                materialsGrid.innerHTML = scene.materials.map((material, index) => {
+                    const icon = material.endsWith('.mp4') ? '🎥' : '🖼️';
+                    return `
+                        <div class="material-item" onclick="previewMaterial(${index + 1})">
+                            <div class="material-placeholder">${icon}</div>
+                            <div class="material-name">${material}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 预览素材
+        function previewMaterial(id) {
+            const preview = document.getElementById('materialPreview');
+            const materialName = scenes[currentSceneIndex].materials[id - 1] || '素材';
+            preview.innerHTML = `
+                <div style="text-align: center;">
+                    <div style="font-size: 64px; margin-bottom: 20px;">
+                        ${materialName.endsWith('.mp4') ? '🎥' : '🖼️'}
+                    </div>
+                    <p style="color: #fff; font-size: 16px; margin-bottom: 10px;">
+                        <strong>${materialName}</strong>
+                    </p>
+                    <p style="color: #888; font-size: 12px;">
+                        这里会显示素材的实际预览
+                    </p>
+                </div>
+            `;
+        }
+
+        // 模拟时间更新
+        setInterval(() => {
+            const time = document.getElementById('dialogueTime');
+            const current = time.textContent;
+            const [mins, secs] = current.split(':').map(Number);
+            let newSecs = secs + 1;
+            let newMins = mins;
+
+            if (newSecs >= 60) {
+                newSecs = 0;
+                newMins++;
+            }
+
+            // 在当前镜头时间范围内循环
+            const scene = scenes[currentSceneIndex];
+            const [startMins, startSecs] = scene.start.split(':').map(Number);
+            const [endMins, endSecs] = scene.end.split(':').map(Number);
+
+            const currentTotal = newMins * 60 + newSecs;
+            const endTotal = endMins * 60 + endSecs;
+            const startTotal = startMins * 60 + startSecs;
+
+            if (currentTotal >= endTotal) {
+                newMins = startMins;
+                newSecs = startSecs;
+            }
+
+            time.textContent = `${String(newMins).padStart(2, '0')}:${String(newSecs).padStart(2, '0')}`;
+
+            // 更新进度条
+            const progress = ((currentTotal - startTotal) / (endTotal - startTotal)) * 100;
+            document.querySelector('.timeline-progress').style.width = `${Math.max(0, Math.min(100, progress))}%`;
+            document.querySelector('.timeline-cursor').style.left = `${Math.max(0, Math.min(100, progress))}%`;
+        }, 1000);
+
+        // 初始化
+        changeScene(0);
+    </script>
+</body>
+</html>

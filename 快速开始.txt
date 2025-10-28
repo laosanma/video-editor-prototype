@@ -1,0 +1,117 @@
+=====================================
+视频编辑原型机 - 快速开始指南
+=====================================
+
+【第一步】安装依赖
+
+1. 确保已安装 Python 3.8+
+   下载地址: https://www.python.org/downloads/
+
+2. 安装 FFmpeg (用于音频处理)
+   下载地址: https://ffmpeg.org/download.html
+   重要: 安装后需要将FFmpeg添加到系统环境变量PATH中
+
+3. 安装Python依赖包
+   打开命令行，进入项目目录，运行:
+
+   cd video-editor-prototype\backend
+   pip install -r requirements.txt
+
+【第二步】配置API密钥
+
+1. 复制 config.json.example 为 config.json
+
+2. 获取千问API密钥:
+   - 访问: https://dashscope.aliyun.com/
+   - 注册/登录账号
+   - 创建API Key并复制
+
+3. 获取阿里云语音识别密钥:
+   - 访问: https://www.aliyun.com/product/nls
+   - 开通服务
+   - 获取 AppKey、Access Key ID 和 Access Key Secret
+
+4. 将密钥填入 config.json 文件
+
+【第三步】启动项目
+
+方法1 (推荐): 双击运行 start.bat
+
+方法2: 手动启动
+   cd video-editor-prototype\backend
+   python app.py
+
+【第四步】使用系统
+
+1. 打开浏览器访问: http://localhost:5000
+
+2. 点击"配置检查"确认API密钥已正确配置
+
+3. 上传视频文件进行处理
+
+4. 等待系统自动完成:
+   - 镜头分割
+   - 关键帧提取
+   - AI内容分析
+   - 语音识别
+
+5. 在界面中查看结果:
+   - 左侧: 原视频播放
+   - 中间: 台词和脚本
+   - 右侧: 上传替换素材
+
+【主要功能】
+
+✅ 自动镜头分割
+✅ 关键帧提取
+✅ AI视频内容分析（千问大模型）
+✅ 语音识别生成台词（阿里云ASR）
+✅ 时间同步播放
+✅ 素材管理和上传
+✅ 每个镜头独立文件夹管理
+
+【文件夹结构】
+
+uploads/              - 上传的原始视频
+outputs/              - 处理后的结果
+  └── [视频名]/
+      ├── scene_001/  - 第1个镜头
+      │   ├── thumbnail.jpg
+      │   ├── keyframe_*.jpg
+      │   ├── analysis.json
+      │   ├── transcription.json
+      │   └── materials/  - 用户上传的素材
+      ├── scene_002/  - 第2个镜头
+      └── ...
+
+【注意事项】
+
+⚠ API费用: 千问和阿里云ASR是付费服务
+⚠ 视频大小: 建议不超过500MB
+⚠ 处理时间: 取决于视频长度，通常需要几分钟
+⚠ 浏览器: 推荐使用Chrome、Firefox或Edge
+
+【常见问题】
+
+Q: 提示FFmpeg未安装？
+A: 确保已安装FFmpeg并添加到系统PATH环境变量
+
+Q: API调用失败？
+A: 检查API密钥是否正确，账户余额是否充足
+
+Q: 上传视频后无响应？
+A: 查看后端控制台是否有错误信息
+
+Q: 语音识别结果是占位符？
+A: 当前版本语音识别是简化实现，需要完整实现阿里云ASR API
+
+【获取帮助】
+
+详细文档: 请查看 README.md
+技术支持: 查看源代码注释或提交Issue
+
+【开始使用】
+
+现在就双击 start.bat 开始吧！
+
+=====================================

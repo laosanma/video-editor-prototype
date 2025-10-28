@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频编辑原型机</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <header class="toolbar">
+        <div class="toolbar-left">
+            <h1>视频编辑原型机</h1>
+        </div>
+        <div class="toolbar-right">
+            <button id="configBtn" class="btn btn-secondary">配置检查</button>
+            <button id="uploadBtn" class="btn btn-primary">上传视频</button>
+        </div>
+    </header>
+
+    <!-- 上传区域（初始显示） -->
+    <div id="uploadArea" class="upload-area">
+        <div class="upload-box">
+            <div class="upload-icon">📹</div>
+            <h2>上传视频开始处理</h2>
+            <p>支持 MP4, AVI, MOV, MKV, FLV 格式</p>
+            <input type="file" id="videoFile" accept="video/*" style="display: none;">
+            <button class="btn btn-large btn-primary" onclick="document.getElementById('videoFile').click()">
+                选择视频文件
+            </button>
+            <div id="uploadProgress" class="progress-container" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="uploadProgressFill"></div>
+                </div>
+                <p id="uploadStatus">上传中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主工作区域（三栏布局） -->
+    <div id="workArea" class="work-area" style="display: none;">
+        <!-- 左侧：原视频 -->
+        <div class="left-panel panel">
+            <div class="panel-header">
+                <h3>原视频</h3>
+                <div class="scene-selector">
+                    <button id="prevSceneBtn" class="btn btn-small">◀ 上一镜头</button>
+                    <span id="sceneCounter">镜头 1 / 1</span>
+                    <button id="nextSceneBtn" class="btn btn-small">下一镜头 ▶</button>
+                </div>
+            </div>
+            <div class="video-container">
+                <video id="originalVideo" controls></video>
+                <div class="scene-info">
+                    <p><strong>当前镜头时间:</strong> <span id="sceneTime">00:00 - 00:00</span></p>
+                    <p><strong>时长:</strong> <span id="sceneDuration">0.0s</span></p>
+                </div>
+            </div>
+            <div class="keyframes-container">
+                <h4>关键帧</h4>
+                <div id="keyframesList" class="keyframes-grid"></div>
+            </div>
+        </div>
+
+        <!-- 中间：台词和脚本 -->
+        <div class="middle-panel panel">
+            <div class="panel-header">
+                <h3>脚本内容</h3>
+            </div>
+            <div class="content-container">
+                <!-- 台词区域 -->
+                <div class="section dialogue-section">
+                    <h4>台词 <span class="time-indicator" id="dialogueTime"></span></h4>
+                    <div id="dialogueContent" class="content-box">
+                        <p class="placeholder">等待加载台词...</p>
+                    </div>
+                </div>
+
+                <!-- 脚本区域 -->
+                <div class="section script-section">
+                    <h4>脚本描述</h4>
+                    <div id="scriptContent" class="content-box">
+                        <p class="placeholder">等待加载脚本...</p>
+                    </div>
+                </div>
+
+                <!-- 时间轴 -->
+                <div class="timeline-section">
+                    <h4>时间轴</h4>
+                    <div class="timeline">
+                        <div class="timeline-track" id="timelineTrack">
+                            <div class="timeline-cursor" id="timelineCursor"></div>
+                        </div>
+                        <div class="timeline-labels" id="timelineLabels"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧：素材上传和管理 -->
+        <div class="right-panel panel">
+            <div class="panel-header">
+                <h3>替换素材</h3>
+                <button id="uploadMaterialBtn" class="btn btn-primary btn-small">上传素材</button>
+            </div>
+            <div class="materials-container">
+                <div class="section">
+                    <h4>当前镜头素材</h4>
+                    <div id="materialsList" class="materials-grid">
+                        <div class="empty-state">
+                            <p>还没有上传素材</p>
+                            <p class="hint">点击上传素材按钮添加</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="section">
+                    <h4>预览</h4>
+                    <div id="materialPreview" class="material-preview">
+                        <p class="placeholder">点击素材查看预览</p>
+                    </div>
+                </div>
+            </div>
+            <input type="file" id="materialFile" accept="video/*,image/*" multiple style="display: none;">
+        </div>
+    </div>
+
+    <!-- 模态对话框 -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- 加载遮罩 -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <p id="loadingText">处理中...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
